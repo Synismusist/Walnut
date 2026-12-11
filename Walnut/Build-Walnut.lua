@@ -33,6 +33,11 @@ project "Walnut"
       "%{IncludeDir.spdlog}",
    }
 
+   libdirs
+   {
+       "%{LibraryDir.VulkanSDK}"
+   }
+
    links
    {
        "ImGui",
@@ -54,15 +59,63 @@ project "Walnut"
       defines { "WL_DEBUG" }
       runtime "Debug"
       symbols "On"
+      
+      links
+      {
+          "glslang-default-resource-limitsd",
+          "glslangd",
+          "MachineIndependentd",
+          "GenericCodeGend",
+          "HLSLd",          
+          "OGLCompilerd",   
+          "OSDependentd",
+          "SPIRVd",
+          "glslang-default-resource-limitsd",
+          "SPIRV-Tools-optd", 
+          "SPIRV-Toolsd",
+          "SPIRVd",
+          "Version"
+      }
 
    filter "configurations:Release"
       defines { "WL_RELEASE" }
       runtime "Release"
       optimize "On"
       symbols "On"
+      
+      links
+      {
+          "glslang-default-resource-limits",
+          "glslang",
+          "MachineIndependent",
+          "GenericCodeGen",
+          "HLSL",          -- Auch hier hinzufügen
+          "OGLCompiler",   -- Auch hier hinzufügen
+          "OSDependent",
+          "SPIRV-Tools-opt",
+          "SPIRV-Tools",
+          "SPIRV",
+          "Version"
+      }
 
    filter "configurations:Dist"
       defines { "WL_DIST" }
       runtime "Release"
       optimize "On"
       symbols "Off"
+      
+      links
+      {
+          "glslang-default-resource-limits",
+          "glslang",
+          "MachineIndependent",
+          "GenericCodeGen",
+          "HLSL",
+          "OGLCompiler",
+          "OSDependent",
+          "SPIRV-Tools-opt",
+          "SPIRV-Tools",
+          "SPIRV",
+          "Version"
+      }
+

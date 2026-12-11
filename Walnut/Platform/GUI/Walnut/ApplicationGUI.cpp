@@ -232,10 +232,15 @@ static void SetupVulkan(const char** extensions, uint32_t extensions_count)
 		deviceFeatures.shaderInt16 = VK_TRUE;
 		deviceFeatures.shaderInt64 = VK_TRUE;
 		deviceFeatures.shaderFloat64 = VK_TRUE;
+
+		VkPhysicalDeviceMaintenance4Features maintenance4Features = {};
+		maintenance4Features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_FEATURES;
+		maintenance4Features.maintenance4 = VK_TRUE;
 		VkPhysicalDevice8BitStorageFeatures eightBitStorageFeatures = {};
 		eightBitStorageFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_8BIT_STORAGE_FEATURES;
 		eightBitStorageFeatures.uniformAndStorageBuffer8BitAccess = VK_TRUE;
 		eightBitStorageFeatures.storageBuffer8BitAccess = VK_TRUE;
+		eightBitStorageFeatures.pNext = &maintenance4Features;
 		//eightBitStorageFeatures.pNext = &atomicFloatFeatures;
 		VkPhysicalDevice16BitStorageFeatures sixteenBitStorageFeatures = {};
 		sixteenBitStorageFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_16BIT_STORAGE_FEATURES;
@@ -250,6 +255,9 @@ static void SetupVulkan(const char** extensions, uint32_t extensions_count)
 		deviceFeatures2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
 		deviceFeatures2.pNext = &shaderFloat16Int8Features;
 		deviceFeatures2.features = deviceFeatures;
+		VkDeviceQueueGlobalPriorityCreateInfoKHR computeGlobalPriority = {};
+		computeGlobalPriority.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_GLOBAL_PRIORITY_CREATE_INFO_KHR;
+		computeGlobalPriority.globalPriority = VK_QUEUE_GLOBAL_PRIORITY_MEDIUM_KHR;
 		//VkPhysicalDeviceABU
 		VkDeviceQueueCreateInfo queue_info[2] = {};
 		queue_info[0].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
@@ -260,6 +268,7 @@ static void SetupVulkan(const char** extensions, uint32_t extensions_count)
 		queue_info[1].queueFamilyIndex = g_ComputeQueueFamily;
 		queue_info[1].queueCount = g_ComputeQueueCount;
 		queue_info[1].pQueuePriorities = computequeue_priority.data();
+		queue_info[1].pNext = &computeGlobalPriority;
 		VkDeviceCreateInfo create_info = {};
 		create_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 		create_info.pEnabledFeatures = 0;
@@ -699,7 +708,7 @@ namespace Walnut {
 			uint32_t w, h;
 			void* data = Image::Decode(g_WalnutIcon, sizeof(g_WalnutIcon), w, h);
 			m_AppHeaderIcon = std::make_shared<Walnut::Image>(path);
-			free(data);
+			free(data);			
 		}
 		{
 			uint32_t w, h;
@@ -1077,15 +1086,17 @@ namespace Walnut {
 			if (!main_is_minimized)
 				FrameRender(wd, main_draw_data);
 
-			// Wait for all fences to avoid semaphore reuse issues in multi-viewport mode
-			for (uint32_t i = 0; i < g_MainWindowData.ImageCount; i++)
-			{
-				ImGui_ImplVulkanH_Frame* frame = &g_MainWindowData.Frames[i];
-				if (frame->Fence != VK_NULL_HANDLE)
-				{
-					vkWaitForFences(g_Device, 1, &frame->Fence, VK_TRUE, UINT64_MAX);
-				}
-			}
+//#ifdef WL_DEBUG
+//			// Wait for all fences to avoid semaphore reuse issues in multi-viewport mode
+//			for (uint32_t i = 0; i < g_MainWindowData.ImageCount; i++)
+//			{
+//				ImGui_ImplVulkanH_Frame* frame = &g_MainWindowData.Frames[i];
+//				if (frame->Fence != VK_NULL_HANDLE)
+//				{
+//					vkWaitForFences(g_Device, 1, &frame->Fence, VK_TRUE, UINT64_MAX);
+//				}
+//			}
+//#endif
 
 			// Update and Render additional Platform Windows
 			if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
